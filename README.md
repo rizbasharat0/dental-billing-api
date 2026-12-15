@@ -10,6 +10,24 @@ claims with a strict lifecycle, ERA (835) payment posting, and an A/R aging repo
 **Stack:** NestJS 11, TypeScript (strict), PostgreSQL 16, TypeORM 1.x with hand-written migrations,
 BullMQ on Redis, class-validator DTOs, Swagger, Jest + supertest, Docker, GitHub Actions.
 
+## Try it
+
+**Live demo:** https://dental-billing-api-production.up.railway.app/docs (Swagger UI)
+
+1. Open `POST /auth/login`, click **Try it out**, and log in with one of the demo users below.
+2. Copy `accessToken`, click **Authorize** at the top, and paste it.
+3. Try `GET /reports/ar-aging` as the biller, then the same call as front desk (`403`).
+
+| Role | Bright Smile Dental (demo) | Lakeside Family Dentistry (demo) |
+|---|---|---|
+| ADMIN | `admin@brightsmile.demo` | `admin@lakeside.demo` |
+| BILLER | `biller@brightsmile.demo` | `biller@lakeside.demo` |
+| FRONT_DESK | `frontdesk@brightsmile.demo` | `frontdesk@lakeside.demo` |
+
+Password for every demo user: `DemoPass123!`. All data is fictional demo data and the clearinghouse
+is a mock. The demo runs as one small container, so its data resets on restart, and the first
+request after a quiet period may be slow. Health check: `/health`.
+
 ## What it does
 
 - **Multi-tenancy.** Every row belongs to a practice. The practice always comes from the JWT, every
