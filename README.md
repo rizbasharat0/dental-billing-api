@@ -128,7 +128,8 @@ npm run test:e2e                # e2e: real Postgres + Redis (defaults to dental
 
 ### Deploying (how the live demo runs)
 
-The live demo is one free Render web service defined in `render.yaml`:
+The live demo is a single container on Railway (`railway.json`); `render.yaml` describes the
+same setup as one free Render web service:
 
 - `Dockerfile.all-in-one` builds the API and adds Postgres 16 and Redis to the same image.
 - `scripts/start-all-in-one.sh` starts Postgres and Redis inside the container, then runs the
