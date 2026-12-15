@@ -14,7 +14,7 @@ export class InitialSchema1765700000000 implements MigrationInterface {
   name = 'InitialSchema1765700000000';
 
   public async up(q: QueryRunner): Promise<void> {
-    await q.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
+    // gen_random_uuid() is built into Postgres 13+, so no extension is needed.
 
     await q.query(`CREATE TYPE user_role AS ENUM ('ADMIN', 'BILLER', 'FRONT_DESK')`);
     await q.query(`CREATE TYPE claim_status AS ENUM
