@@ -17,7 +17,8 @@ export function buildDataSourceOptions(env: {
   return {
     type: 'postgres',
     url: env.DATABASE_URL,
-    ssl: env.DATABASE_SSL ? { rejectUnauthorized: false } : false,
+    // Hosted Postgres (e.g. Neon) needs TLS; the server certificate is verified.
+    ssl: env.DATABASE_SSL ? true : false,
     entities: ENTITIES,
     migrations: MIGRATIONS,
     synchronize: false,

@@ -17,3 +17,11 @@ export interface ClaimSubmissionJob {
  */
 export const eligibilityJobId = (checkId: string) => `eligibility-${checkId}`;
 export const claimSubmissionJobId = (claimId: string) => `claim-${claimId}`;
+
+/**
+ * Worker tuning for hosted Redis with a command quota (e.g. Upstash free tier).
+ * An idle worker long-polls for up to 60s per Redis call instead of the default
+ * 5s, and checks for stalled jobs every 5 minutes instead of every 30s. New and
+ * delayed (retry) jobs still wake the worker immediately.
+ */
+export const WORKER_OPTIONS = { drainDelay: 60, stalledInterval: 300_000 };

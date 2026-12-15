@@ -5,11 +5,11 @@ import { Job } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import { CLEARINGHOUSE, ClearinghouseClient } from '../clearinghouse/clearinghouse.client';
-import { ELIGIBILITY_QUEUE, EligibilityJob } from '../queues/queues';
+import { ELIGIBILITY_QUEUE, EligibilityJob, WORKER_OPTIONS } from '../queues/queues';
 import { EligibilityCheck, EligibilityStatus } from './eligibility-check.entity';
 
 /** Runs the 270/271 exchange. Eligibility is read-only at the payer, so retries are naturally safe. */
-@Processor(ELIGIBILITY_QUEUE)
+@Processor(ELIGIBILITY_QUEUE, WORKER_OPTIONS)
 export class EligibilityProcessor extends WorkerHost {
   private readonly logger = new Logger(EligibilityProcessor.name);
 

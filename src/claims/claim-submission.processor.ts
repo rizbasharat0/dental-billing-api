@@ -5,7 +5,7 @@ import { Job } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { AuditService } from '../audit/audit.service';
 import { CLEARINGHOUSE, ClearinghouseClient } from '../clearinghouse/clearinghouse.client';
-import { CLAIM_SUBMISSION_QUEUE, ClaimSubmissionJob } from '../queues/queues';
+import { CLAIM_SUBMISSION_QUEUE, ClaimSubmissionJob, WORKER_OPTIONS } from '../queues/queues';
 import { assertTransition } from './claim-state-machine';
 import { ClaimStatus } from './claim-status';
 import { Claim } from './claim.entity';
@@ -21,7 +21,7 @@ import { ClaimsService } from './claims.service';
  *  3. The submission carries submissionKey = claim id, so even a crash between
  *     "sent" and "saved" is de-duplicated by the clearinghouse.
  */
-@Processor(CLAIM_SUBMISSION_QUEUE)
+@Processor(CLAIM_SUBMISSION_QUEUE, WORKER_OPTIONS)
 export class ClaimSubmissionProcessor extends WorkerHost {
   private readonly logger = new Logger(ClaimSubmissionProcessor.name);
 

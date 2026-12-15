@@ -126,6 +126,19 @@ npm test                        # unit: state machine, allocation math, mock cle
 npm run test:e2e                # e2e: real Postgres + Redis (defaults to dental_billing_test, Redis DB 1)
 ```
 
+### Deploying (how the live demo runs)
+
+The live demo uses only free plans and no card:
+
+- **API:** a free Render web service built from the `Dockerfile` (`render.yaml` describes it).
+  On start it runs migrations, seeds demo data if `SEED_DEMO_DATA=true`, then serves on `$PORT`.
+- **Postgres:** a free [Neon](https://neon.tech) database (`DATABASE_SSL=true`).
+- **Redis:** a free [Upstash](https://upstash.com) database. BullMQ workers long-poll for 60s
+  when idle (`WORKER_OPTIONS` in `src/queues/queues.ts`) to stay inside the free command quota.
+
+Free-tier trade-offs: the API sleeps after 15 minutes without traffic, so the first request
+afterwards takes about a minute.
+
 Query plans: `psql "$DATABASE_URL" -f scripts/perf-data.sql` on an empty migrated database, then
 `scripts/explain-ar-aging.sh`.
 
