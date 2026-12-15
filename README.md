@@ -12,11 +12,13 @@ BullMQ on Redis, class-validator DTOs, Swagger, Jest + supertest, Docker, GitHub
 
 ## Try it
 
-**Live demo:** https://dental-billing-api-production.up.railway.app/docs (Swagger UI)
+**Live demo:** https://dental-billing-api-production.up.railway.app
 
-1. Open `POST /auth/login`, click **Try it out**, and log in with one of the demo users below.
-2. Copy `accessToken`, click **Authorize** at the top, and paste it.
-3. Try `GET /reports/ar-aging` as the biller, then the same call as front desk (`403`).
+- **Web UI** (the link above): pick a demo user on the sign-in page. As the biller, open a claim, get its
+  remittance and post the payment; as front desk, check a patient's eligibility.
+- **API** (Swagger): https://dental-billing-api-production.up.railway.app/docs. Open `POST /auth/login`,
+  click **Try it out**, log in, copy `accessToken`, click **Authorize** and paste it. Then try
+  `GET /reports/ar-aging` as the biller and as front desk (`403`).
 
 | Role | Bright Smile Dental (demo) | Lakeside Family Dentistry (demo) |
 |---|---|---|
@@ -46,6 +48,19 @@ request after a quiet period may be slow. Health check: `/health`.
   with one SQL query (CTEs + join), backed by a partial covering index.
   Real before/after plans: [docs/QUERY_PLANS.md](docs/QUERY_PLANS.md).
 - **Audit log** of every change, written in the same transaction as the change.
+
+## Web UI
+
+A small React app (`web/`, built with Vite into `public/` and served by the API at `/`) on top of the
+same endpoints. It shows what each role can do: billers and admins see money owed by insurer, split
+by age, and work claims through the lifecycle; front desk registers patients and checks eligibility.
+
+![A/R overview: total owed and each insurer's balance split by age](docs/screenshots/overview.png)
+
+![Claim panel: lifecycle steps, procedures and the ERA ready to post](docs/screenshots/claim.png)
+
+The UI is a client of the API, not a second source of truth: role rules are enforced by the API
+guards, and the UI only hides what a role can't use.
 
 ## Architecture
 
@@ -133,7 +148,8 @@ npm run build
 set -a; . ./.env; set +a
 npm run migrate
 npm run seed
-npm start                       # http://localhost:3000/docs
+npm --prefix web ci && npm run build:web   # optional: the web UI, served at http://localhost:3000
+npm start                       # API docs at http://localhost:3000/docs
 ```
 
 Tests:
@@ -259,6 +275,7 @@ src/
   payments/        ERA posting, allocation math
   reports/         A/R aging
   audit/           audit log
+web/               React + Vite web UI, built into public/ and served at /
 test/              e2e tests (real Postgres + Redis)
 docs/              QUERY_PLANS.md, WALKTHROUGH.md
 scripts/           perf data + EXPLAIN script

@@ -31,7 +31,9 @@ each pointing at the file and function where it lives.
     and **`payments.controller.ts`** (the `Idempotency-Key` header).
 12. **`src/reports/ar-aging.sql.ts`** and **`reports.service.ts`** (`arAging`).
 13. **`src/database/seed.ts`**: demo data that hits every status and every aging bucket.
-14. **Tests**: `src/**/*.spec.ts` for pure logic, then `test/*.e2e-spec.ts` against real Postgres and Redis.
+14. **`web/src/`** (optional): the React UI. Start at `App.tsx` (routes per role), then `api.ts`
+    (the fetch wrapper) and `pages/ClaimPanel.tsx` (submit, ERA, idempotent payment posting).
+15. **Tests**: `src/**/*.spec.ts` for pure logic, then `test/*.e2e-spec.ts` against real Postgres and Redis.
     `test/helpers.ts` shows how fixtures are built.
 
 ## Six design decisions
