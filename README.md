@@ -128,16 +128,18 @@ npm run test:e2e                # e2e: real Postgres + Redis (defaults to dental
 
 ### Deploying (how the live demo runs)
 
-The live demo uses only free plans and no card:
+The live demo runs on a free **Hugging Face Docker Space**, with no card and no external services:
 
-- **API:** a free Render web service built from the `Dockerfile` (`render.yaml` describes it).
-  On start it runs migrations, seeds demo data if `SEED_DEMO_DATA=true`, then serves on `$PORT`.
-- **Postgres:** a free [Neon](https://neon.tech) database (`DATABASE_SSL=true`).
-- **Redis:** a free [Upstash](https://upstash.com) database. BullMQ workers long-poll for 60s
-  when idle (`WORKER_OPTIONS` in `src/queues/queues.ts`) to stay inside the free command quota.
+- `deploy/huggingface/` holds the Space's `Dockerfile` and `README.md`. The Dockerfile clones this
+  repo and rebuilds whenever `main` changes.
+- `scripts/start-all-in-one.sh` starts Postgres, Redis and the API in the one container, runs the
+  migrations and the demo seed, and generates a random `JWT_SECRET` if none is set.
+- Trade-off: the database lives inside the container, so it resets whenever the Space restarts
+  (the seed runs again on start). Spaces also sleep after a period without traffic, and the first
+  request after that is slow.
 
-Free-tier trade-offs: the API sleeps after 15 minutes without traffic, so the first request
-afterwards takes about a minute.
+`render.yaml` is an alternative Blueprint for Render (free web service + free Postgres + free
+Key Value). Render asks for a card to verify your identity before it creates free services.
 
 Query plans: `psql "$DATABASE_URL" -f scripts/perf-data.sql` on an empty migrated database, then
 `scripts/explain-ar-aging.sh`.

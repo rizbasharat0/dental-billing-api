@@ -1,7 +1,5 @@
-# Render Blueprint for the live demo: one free Docker web service.
-# Postgres is on Neon (free) and Redis on Upstash (free), so no service here
-# needs a card. Their connection strings are entered in the Render dashboard
-# (sync: false), never committed.
+# Render Blueprint: one free Docker web service, one free Postgres, one free Key Value (Redis).
+# Render asks for a card (identity check) before creating these. Deploy: New -> Blueprint.
 services:
   - type: web
     name: dental-billing-api
@@ -14,11 +12,14 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false # Neon connection string (postgres://...?sslmode=require)
-      - key: DATABASE_SSL
-        value: "true"
+        fromDatabase:
+          name: dental-billing-db
+          property: connectionString
       - key: REDIS_URL
-        sync: false # Upstash Redis URL (rediss://...)
+        fromService:
+          type: keyvalue
+          name: dental-billing-redis
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       # Seeds demo practices/users on start. The seed skips itself if demo data exists.
@@ -26,3 +27,20 @@ services:
         value: "true"
       - key: CLEARINGHOUSE_FAILURE_RATE
         value: "0.1"
+
+  - type: keyvalue
+    name: dental-billing-redis
+    plan: free
+    region: oregon
+    # BullMQ requires that Redis never evicts keys.
+    maxmemoryPolicy: noeviction
+    # Private network only: reachable by the API, not the internet.
+    ipAllowList: []
+
+databases:
+  - name: dental-billing-db
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+    databaseName: dental_billing
+    user: dental_billing
