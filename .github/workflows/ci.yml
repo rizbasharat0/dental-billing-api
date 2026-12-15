@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc -p tsconfig.test.json --noEmit
+      - run: npm --prefix web ci
+      - run: npm run build:web
 
   unit:
     runs-on: ubuntu-latest

@@ -16,7 +16,9 @@
     "seed": "node dist/database/seed.js",
     "lint": "eslint .",
     "test": "jest --config jest.config.js",
-    "test:e2e": "jest --config test/jest-e2e.config.js --runInBand"
+    "test:e2e": "jest --config test/jest-e2e.config.js --runInBand",
+    "build:web": "npm --prefix web run build",
+    "dev:web": "npm --prefix web run dev"
   },
   "dependencies": {
     "@nestjs/bullmq": "^11.0.5",
