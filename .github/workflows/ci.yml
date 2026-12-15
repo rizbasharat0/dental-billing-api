@@ -68,3 +68,15 @@ jobs:
       - uses: actions/checkout@v5
       - run: docker build -t dental-billing-api .
       - run: docker build -f Dockerfile.all-in-one -t dental-billing-api-aio .
+      - name: Smoke-test the all-in-one image
+        run: |
+          docker run -d --name aio -p 3000:3000 -e PORT=3000 dental-billing-api-aio
+          for i in $(seq 1 45); do
+            if curl -fs localhost:3000/health; then
+              curl -fs -X POST localhost:3000/auth/login -H 'content-type: application/json' \
+                -d '{"email":"biller@brightsmile.demo","password":"DemoPass123!"}' > /dev/null && exit 0
+            fi
+            sleep 2
+          done
+          docker logs aio
+          exit 1
