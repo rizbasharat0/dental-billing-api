@@ -128,18 +128,18 @@ npm run test:e2e                # e2e: real Postgres + Redis (defaults to dental
 
 ### Deploying (how the live demo runs)
 
-The live demo runs on a free **Hugging Face Docker Space**, with no card and no external services:
+The live demo is one free Render web service defined in `render.yaml`:
 
-- `deploy/huggingface/` holds the Space's `Dockerfile` and `README.md`. The Dockerfile clones this
-  repo and rebuilds whenever `main` changes.
-- `scripts/start-all-in-one.sh` starts Postgres, Redis and the API in the one container, runs the
-  migrations and the demo seed, and generates a random `JWT_SECRET` if none is set.
-- Trade-off: the database lives inside the container, so it resets whenever the Space restarts
-  (the seed runs again on start). Spaces also sleep after a period without traffic, and the first
-  request after that is slow.
+- `Dockerfile.all-in-one` builds the API and adds Postgres 16 and Redis to the same image.
+- `scripts/start-all-in-one.sh` starts Postgres and Redis inside the container, then runs the
+  usual entrypoint: migrations, the demo seed, and the API on `$PORT`. Memory is tuned to fit
+  the free 512 MB instance.
+- Trade-offs: the database lives in the container, so it resets whenever the service restarts
+  (the seed runs again, so the demo logins always work). Free services sleep after 15 minutes
+  without traffic, and the first request after that takes about a minute.
 
-`render.yaml` is an alternative Blueprint for Render (free web service + free Postgres + free
-Key Value). Render asks for a card to verify your identity before it creates free services.
+For a real deployment, use `./Dockerfile` with managed Postgres and Redis (set `DATABASE_URL`,
+`REDIS_URL`, `DATABASE_SSL=true` for hosted Postgres, and `JWT_SECRET`).
 
 Query plans: `psql "$DATABASE_URL" -f scripts/perf-data.sql` on an empty migrated database, then
 `scripts/explain-ar-aging.sh`.

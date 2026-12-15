@@ -6,5 +6,6 @@ coverage
 .env
 test
 docs
-scripts
+scripts/*.sql
+scripts/explain-ar-aging.sh
 *.md

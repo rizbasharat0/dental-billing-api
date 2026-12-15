@@ -1,5 +1,5 @@
 #!/bin/sh
-# All-in-one start for a single free container (used by the Hugging Face Space):
+# All-in-one start for a single free container (Dockerfile.all-in-one, live demo):
 # Postgres, Redis and the API run together. Data is ephemeral: every restart
 # starts from an empty database, and the demo seed runs again.
 set -eu
@@ -17,12 +17,12 @@ if [ ! -s "$DATA/pg/PG_VERSION" ]; then
   "$PGBIN/initdb" -D "$DATA/pg" -U postgres --auth=trust -E UTF8 >/dev/null
 fi
 "$PGBIN/pg_ctl" -D "$DATA/pg" -l "$DATA/postgres.log" -w \
-  -o "-c listen_addresses=127.0.0.1 -c port=5432 -c unix_socket_directories=$DATA" start
+  -o "-c listen_addresses=127.0.0.1 -c port=5432 -c unix_socket_directories=$DATA -c shared_buffers=32MB -c max_connections=30" start
 "$PGBIN/psql" -h 127.0.0.1 -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'dental_billing'" | grep -q 1 \
   || "$PGBIN/createdb" -h 127.0.0.1 -U postgres dental_billing
 
 # BullMQ needs noeviction; nothing is persisted.
-redis-server --bind 127.0.0.1 --port 6379 --maxmemory-policy noeviction \
+redis-server --bind 127.0.0.1 --port 6379 --maxmemory 64mb --maxmemory-policy noeviction \
   --save '' --appendonly no --dir "$DATA" --daemonize yes
 
 export DATABASE_URL="${DATABASE_URL:-postgres://postgres@127.0.0.1:5432/dental_billing}"
