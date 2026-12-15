@@ -29,10 +29,4 @@ export class HealthController {
     res.status(ok ? 200 : 503);
     return { status: ok ? 'ok' : 'degraded', database, redis, uptimeSeconds: Math.round(process.uptime()) };
   }
-
-  @Public()
-  @Get()
-  root() {
-    return { name: 'dental-billing-api', docs: '/docs', health: '/health' };
-  }
 }

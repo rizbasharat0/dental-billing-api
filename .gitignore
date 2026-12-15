@@ -4,3 +4,5 @@ coverage/
 .env
 *.log
 *.rdb
+public/
+web/node_modules/
